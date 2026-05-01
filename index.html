@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amplify — PR Campaign Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">Ampli<span>fy</span></div>
+    <div class="top-actions">
+      <select id="campaign-switcher" class="campaign-switcher" onchange="switchCampaign(this.value)"></select>
+      <span class="status-pill" id="campaign-pill">No active campaign</span>
+      <button class="btn-sm" onclick="openNewCampaignModal()">+ New Campaign</button>
+      <button class="btn-icon" onclick="openSettings()" title="Settings">⚙</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <div class="tab active" onclick="showTab('overview')">Campaign Brief</div>
+    <div class="tab" onclick="showTab('influencers')">Influencer Discovery</div>
+    <div class="tab" onclick="showTab('pitches')">Press Pitch List</div>
+    <div class="tab" onclick="showTab('docs')">Documents</div>
+    <div class="tab" onclick="showTab('outreach')">Outreach</div>
+  </div>
+
+  <div class="main">
+
+    <!-- EMPTY STATE WHEN NO CAMPAIGNS -->
+    <div id="empty-state" style="display:none;">
+      <div class="empty-card">
+        <div class="empty-icon">✨</div>
+        <h2>Welcome to Amplify</h2>
+        <p>Your PR campaign command center. Start by creating your first campaign — capture the brief, build your influencer list, generate pitches and documents, and run outreach.</p>
+        <button class="big-btn" onclick="openNewCampaignModal()">Create your first campaign</button>
+      </div>
+    </div>
+
+    <!-- ALL TAB CONTENT (hidden when empty-state is shown) -->
+    <div id="campaign-content">
+
+      <!-- CAMPAIGN BRIEF TAB -->
+      <div id="tab-overview">
+        <div class="steps-row" id="steps-row"></div>
+
+        <div class="summary-banner" id="summary-banner">
+          <div class="summary-title">✅ Brief saved — here's your campaign summary</div>
+          <div class="summary-row"><span class="summary-key">Client / Brand</span><span class="summary-val" id="s-brand">—</span></div>
+          <div class="summary-row"><span class="summary-key">Campaign name</span><span class="summary-val" id="s-campaign">—</span></div>
+          <div class="summary-row"><span class="summary-key">Period</span><span class="summary-val" id="s-period">—</span></div>
+          <div class="summary-row"><span class="summary-key">Target audience</span><span class="summary-val" id="s-demo">—</span></div>
+          <div class="summary-row"><span class="summary-key">Region</span><span class="summary-val" id="s-region">—</span></div>
+          <div class="summary-row"><span class="summary-key">Platforms</span><span class="summary-val" id="s-platforms">—</span></div>
+          <div class="summary-row"><span class="summary-key">Launch format(s)</span><span class="summary-val" id="s-formats">—</span></div>
+          <div style="margin-top:10px;display:flex;gap:8px;">
+            <button class="btn-sm" onclick="editBrief()">Edit brief</button>
+            <button class="btn-sm" onclick="showTab('influencers')">Continue to influencers ↗</button>
+          </div>
+        </div>
+
+        <div id="brief-form">
+          <p class="section-label">Campaign brief</p>
+          <div class="card">
+            <div class="grid2">
+              <div class="input-row">
+                <label>Client / Brand</label>
+                <input type="text" id="f-brand" placeholder="e.g. Lumière Skincare" />
+              </div>
+              <div class="input-row">
+                <label>Campaign name</label>
+                <input type="text" id="f-campaign" placeholder="e.g. Radiance Ritual Launch" />
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Campaign objective</label>
+              <textarea id="f-objective" placeholder="What is this campaign trying to achieve?"></textarea>
+            </div>
+            <div class="grid2">
+              <div class="input-row">
+                <label>Target demographic</label>
+                <input type="text" id="f-demo" placeholder="e.g. Women, 28–45, urban" />
+              </div>
+              <div class="input-row">
+                <label>Campaign period</label>
+                <input type="text" id="f-period" placeholder="e.g. 1 May – 30 Jun 2026" />
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="input-row">
+                <label>Campaign region / market</label>
+                <input type="text" id="f-region" placeholder="e.g. Singapore" />
+              </div>
+              <div class="input-row">
+                <label>Platforms to target</label>
+                <input type="text" id="f-platforms" placeholder="e.g. Instagram, TikTok, YouTube" />
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Key success markers</label>
+              <textarea id="f-markers" placeholder="e.g. Min. 15 influencer posts, 2M reach, sentiment 80%+"></textarea>
+            </div>
+
+            <div class="divider-label"><span>Launch format — select all that apply</span></div>
+            <div class="launch-grid" id="launch-grid">
+              <div class="launch-option" data-val="Private Media Preview + Product Send" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">📦</div>
+                <div class="launch-name">Private Media Preview + Product Send</div>
+                <div class="launch-desc">Send product kits to selected media & influencers ahead of launch</div>
+              </div>
+              <div class="launch-option" data-val="Media Preview & Tasting" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">🥂</div>
+                <div class="launch-name">Media Preview & Tasting</div>
+                <div class="launch-desc">Invite media to an exclusive preview with product tasting or trial</div>
+              </div>
+              <div class="launch-option" data-val="Onsite Launch" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">🎪</div>
+                <div class="launch-name">Onsite Launch</div>
+                <div class="launch-desc">Full public or trade launch event at a physical venue</div>
+              </div>
+              <div class="launch-option" data-val="Bespoke Preview & Tasting" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">🎟️</div>
+                <div class="launch-name">Bespoke Preview & Tasting</div>
+                <div class="launch-desc">Curated private experience for VIPs and select influencers</div>
+              </div>
+              <div class="launch-option" data-val="Press Conference" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">🎙️</div>
+                <div class="launch-name">Press Conference</div>
+                <div class="launch-desc">Formal media briefing with spokesperson and Q&A</div>
+              </div>
+              <div class="launch-option" data-val="Digital-Only Campaign" onclick="toggleLaunch(this)">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">💻</div>
+                <div class="launch-name">Digital-Only Campaign</div>
+                <div class="launch-desc">No physical event — fully online content rollout</div>
+              </div>
+              <div class="launch-option" data-val="Others" onclick="toggleLaunch(this)" id="option-others" style="grid-column:1/-1;">
+                <div class="launch-check">✓</div>
+                <div class="launch-icon">✏️</div>
+                <div class="launch-name">Others</div>
+                <div class="launch-desc">Describe your own custom format below</div>
+                <div class="others-input" id="others-input-wrap" onclick="event.stopPropagation()">
+                  <input type="text" id="others-text" placeholder="Describe your launch format…" style="margin-top:8px;" />
+                </div>
+              </div>
+            </div>
+
+            <div class="divider-label"><span>Brand assets for documents</span></div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;">Upload brand assets — Amplify will use these in all generated documents, releases and invites.</div>
+            <div class="upload-grid">
+              <div class="upload-zone" id="zone-logo" onclick="triggerUpload('logo')">
+                <input type="file" id="file-logo" accept="image/*,.svg,.pdf" onchange="handleFile('logo',this)" style="display:none;" />
+                <div class="upload-icon">🏷️</div>
+                <div class="upload-label">Brand logo</div>
+                <div class="upload-hint">.PNG, .SVG, .PDF</div>
+                <div class="upload-filename" id="fname-logo"></div>
+              </div>
+              <div class="upload-zone" id="zone-photos" onclick="triggerUpload('photos')">
+                <input type="file" id="file-photos" accept="image/*" multiple onchange="handleFile('photos',this)" style="display:none;" />
+                <div class="upload-icon">📷</div>
+                <div class="upload-label">Product photos</div>
+                <div class="upload-hint">.JPG, .PNG — up to 10 files</div>
+                <div class="upload-filename" id="fname-photos"></div>
+              </div>
+              <div class="upload-zone" id="zone-videos" onclick="triggerUpload('videos')">
+                <input type="file" id="file-videos" accept="video/*" multiple onchange="handleFile('videos',this)" style="display:none;" />
+                <div class="upload-icon">🎬</div>
+                <div class="upload-label">Product videos / B-roll</div>
+                <div class="upload-hint">.MP4, .MOV — up to 5 files</div>
+                <div class="upload-filename" id="fname-videos"></div>
+              </div>
+            </div>
+            <div id="file-list-area"></div>
+
+            <button class="big-btn" onclick="saveBrief()">Save brief & generate influencer shortlist ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFLUENCER TAB -->
+      <div id="tab-influencers" style="display:none;">
+        <p class="section-label">Influencer discovery & trust scoring</p>
+
+        <!-- Filters -->
+        <div class="card" style="margin-bottom:1rem;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select style="width:auto;font-size:13px;" id="filter-zone" onchange="renderInfluencers()">
+              <option value="">All zones</option>
+              <option value="SG">🇸🇬 Singapore</option>
+              <option value="MY">🇲🇾 Malaysia</option>
+              <option value="ID">🇮🇩 Indonesia</option>
+              <option value="TH">🇹🇭 Thailand</option>
+              <option value="PH">🇵🇭 Philippines</option>
+              <option value="AU">🇦🇺 Australia</option>
+              <option value="US">🇺🇸 United States</option>
+              <option value="UK">🇬🇧 United Kingdom</option>
+              <option value="HK">🇭🇰 Hong Kong</option>
+              <option value="JP">🇯🇵 Japan</option>
+              <option value="KR">🇰🇷 Korea</option>
+            </select>
+            <select style="width:auto;font-size:13px;" id="filter-platform" onchange="renderInfluencers()">
+              <option value="">All platforms</option>
+              <option value="Instagram">Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Lemon8">Lemon8</option>
+              <option value="XiaoHongShu">XiaoHongShu</option>
+            </select>
+            <select style="width:auto;font-size:13px;" id="filter-size" onchange="renderInfluencers()">
+              <option value="">All sizes</option>
+              <option value="Nano">Nano (&lt;10K)</option>
+              <option value="Micro">Micro (10K–100K)</option>
+              <option value="Macro">Macro (100K–1M)</option>
+              <option value="Mega">Mega (1M+)</option>
+            </select>
+            <select style="width:auto;font-size:13px;" id="filter-trust" onchange="renderInfluencers()">
+              <option value="0">Trust: any</option>
+              <option value="80">80+</option>
+              <option value="70">70+</option>
+              <option value="60">60+</option>
+            </select>
+            <button class="btn-sm" onclick="toggleAddInfluencer()" style="margin-left:auto;">+ Add Influencer</button>
+          </div>
+        </div>
+
+        <!-- Add influencer form (collapsible) -->
+        <div class="card" id="add-influencer-card" style="display:none;margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+            <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);">Add influencer</div>
+            <button class="btn-sm" onclick="toggleAddInfluencer()">✕ Close</button>
+          </div>
+
+          <div class="grid2">
+            <div class="input-row">
+              <label>Handle</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="inf-handle" placeholder="@username" />
+                <button class="btn-sm" onclick="openProfileUrl()" type="button">Open ↗</button>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Platform</label>
+              <select id="inf-platform">
+                <option>Instagram</option>
+                <option>TikTok</option>
+                <option>YouTube</option>
+                <option>Lemon8</option>
+                <option>XiaoHongShu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="input-row">
+              <label>Name</label>
+              <input type="text" id="inf-name" placeholder="Full name" />
+            </div>
+            <div class="input-row">
+              <label>Country / zone</label>
+              <select id="inf-zone">
+                <option value="SG">🇸🇬 Singapore</option>
+                <option value="MY">🇲🇾 Malaysia</option>
+                <option value="ID">🇮🇩 Indonesia</option>
+                <option value="TH">🇹🇭 Thailand</option>
+                <option value="PH">🇵🇭 Philippines</option>
+                <option value="AU">🇦🇺 Australia</option>
+                <option value="US">🇺🇸 United States</option>
+                <option value="UK">🇬🇧 United Kingdom</option>
+                <option value="HK">🇭🇰 Hong Kong</option>
+                <option value="JP">🇯🇵 Japan</option>
+                <option value="KR">🇰🇷 Korea</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid3">
+            <div class="input-row">
+              <label>Followers</label>
+              <input type="number" id="inf-followers" placeholder="e.g. 48200" oninput="updateLivePreview()" />
+            </div>
+            <div class="input-row">
+              <label>Avg likes / post</label>
+              <input type="number" id="inf-avglikes" placeholder="e.g. 1820" oninput="updateLivePreview()" />
+            </div>
+            <div class="input-row">
+              <label>Avg comments / post</label>
+              <input type="number" id="inf-avgcomments" placeholder="e.g. 95" oninput="updateLivePreview()" />
+            </div>
+          </div>
+
+          <div class="input-row">
+            <label>Audience country breakdown (must sum to 100%)</label>
+            <div class="grid3" style="gap:8px;">
+              <div>
+                <input type="number" id="inf-aud-sg" placeholder="Singapore %" oninput="updateLivePreview()" />
+              </div>
+              <div>
+                <input type="number" id="inf-aud-region" placeholder="Region %" oninput="updateLivePreview()" />
+              </div>
+              <div>
+                <input type="number" id="inf-aud-other" placeholder="Other %" oninput="updateLivePreview()" />
+              </div>
+            </div>
+            <div id="aud-sum" style="font-size:11px;margin-top:4px;color:var(--color-text-secondary);">Total: 0%</div>
+          </div>
+
+          <div class="grid2">
+            <div class="input-row">
+              <label>24h follower spike % <span style="color:var(--color-text-secondary);font-weight:400;">(check Social Blade)</span></label>
+              <input type="number" id="inf-spike" value="0" oninput="updateLivePreview()" />
+            </div>
+            <div class="input-row">
+              <label>Bot comment estimate %</label>
+              <input type="number" id="inf-bots" value="0" oninput="updateLivePreview()" />
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="input-row">
+              <label>Niches (comma-separated)</label>
+              <input type="text" id="inf-niches" placeholder="Beauty, Skincare, Lifestyle" />
+            </div>
+            <div class="input-row">
+              <label>Contact email</label>
+              <input type="text" id="inf-email" placeholder="creator@email.com" />
+            </div>
+          </div>
+
+          <!-- Live trust score preview -->
+          <div class="trust-preview" id="trust-preview">
+            <div class="trust-preview-header">
+              <span class="trust-preview-label">Live Trust Score</span>
+              <span class="trust-preview-score" id="live-score">—</span>
+            </div>
+            <div class="trust-bar"><div class="trust-fill" id="live-bar" style="width:0%"></div></div>
+            <div class="rules-grid" id="rules-grid">
+              <div class="rule-item" id="rule-1">
+                <span class="rule-icon">○</span>
+                <span class="rule-text">Audience match (≥50% target)</span>
+              </div>
+              <div class="rule-item" id="rule-2">
+                <span class="rule-icon">○</span>
+                <span class="rule-text">Engagement healthy (≥2%)</span>
+              </div>
+              <div class="rule-item" id="rule-3">
+                <span class="rule-icon">○</span>
+                <span class="rule-text">No follower spike (≤20%)</span>
+              </div>
+              <div class="rule-item" id="rule-4">
+                <span class="rule-icon">○</span>
+                <span class="rule-text">Low bot comments (≤10%)</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="big-btn" onclick="saveInfluencer()">Save influencer</button>
+        </div>
+
+        <div class="card" id="influencer-list"></div>
+
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;">
+          <span id="selection-count" style="font-size:13px;color:var(--color-text-secondary);">0 selected</span>
+          <button class="big-btn" onclick="confirmSelection()" style="margin-top:0;width:auto;padding:10px 20px;">Confirm selection & continue ↗</button>
+        </div>
+      </div>
+
+      <!-- PITCHES TAB -->
+      <div id="tab-pitches" style="display:none;">
+        <p class="section-label">Press pitch list</p>
+        <div class="card" id="pitch-list">
+          <div style="text-align:center;padding:2rem;color:var(--color-text-secondary);">
+            <div style="font-size:32px;margin-bottom:8px;">✨</div>
+            <div style="font-size:14px;margin-bottom:6px;">No pitches yet</div>
+            <div style="font-size:12px;">Click "Generate pitches" below to create AI-powered pitch ideas tailored to your campaign.</div>
+          </div>
+        </div>
+        <button class="big-btn-outline" onclick="generatePitches()">✨ Generate pitches with AI</button>
+        <button class="big-btn" onclick="showTab('docs')">Confirm pitches & generate documents ↗</button>
+      </div>
+
+      <!-- DOCS TAB -->
+      <div id="tab-docs" style="display:none;">
+        <p class="section-label">Campaign documents</p>
+        <div class="card" id="doc-list">
+          <div style="text-align:center;padding:2rem;color:var(--color-text-secondary);">
+            <div style="font-size:32px;margin-bottom:8px;">📄</div>
+            <div style="font-size:14px;margin-bottom:6px;">No documents yet</div>
+            <div style="font-size:12px;">Generate media releases, fact sheets, and invites based on your pitches.</div>
+          </div>
+        </div>
+        <button class="big-btn-outline" onclick="generateDocuments()">✨ Generate documents with AI</button>
+        <div class="approve-bar">
+          <span style="font-size:13px;color:#5F5E5A;">Ready for PR & Client review and approval</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm btn-approve" onclick="approveAllDocs()">Approve all ↗</button>
+            <button class="btn-sm" onclick="showTab('outreach')">Continue to outreach ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTREACH TAB -->
+      <div id="tab-outreach" style="display:none;">
+        <p class="section-label">Outreach management</p>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="doc-name" style="margin-bottom:10px;">Outreach status</div>
+          <div style="display:flex;gap:2rem;flex-wrap:wrap;" id="outreach-stats">
+            <div><div style="font-size:22px;font-weight:500;color:var(--color-text-primary);" id="stat-contacted">0</div><div style="font-size:12px;color:var(--color-text-secondary);">Contacted</div></div>
+            <div><div style="font-size:22px;font-weight:500;color:#0F6E56;" id="stat-replied">0</div><div style="font-size:12px;color:var(--color-text-secondary);">Replied</div></div>
+            <div><div style="font-size:22px;font-weight:500;color:#BA7517;" id="stat-noreply">0</div><div style="font-size:12px;color:var(--color-text-secondary);">No reply (chaser due)</div></div>
+            <div><div style="font-size:22px;font-weight:500;color:#D85A30;" id="stat-declined">0</div><div style="font-size:12px;color:var(--color-text-secondary);">Declined</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="doc-name" style="margin-bottom:12px;">Outreach by influencer</div>
+          <div id="outreach-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="doc-name" style="margin-bottom:12px;">Automated follow-up schedule</div>
+          <div class="doc-row"><div class="doc-icon" style="background:#E1F5EE;">📨</div><div style="flex:1;"><div class="doc-name">Initial pitch & invite — sent via email/DM</div><div class="doc-meta" id="initial-meta">Send to selected influencers from outreach panel above</div></div><span class="badge badge-gray" id="initial-status">Awaiting</span></div>
+          <div class="doc-row"><div class="doc-icon" style="background:#FAEEDA;">🔔</div><div style="flex:1;"><div class="doc-name">1st follow-up chaser — no-reply contacts only</div><div class="doc-meta">Recommended 5 days after initial</div></div><span class="badge badge-amber" id="follow1-status">Auto-flag</span></div>
+          <div class="doc-row"><div class="doc-icon" style="background:#FAEEDA;">🔔</div><div style="flex:1;"><div class="doc-name">2nd follow-up chaser</div><div class="doc-meta">Recommended 10 days after initial</div></div><span class="badge badge-gray">Pending</span></div>
+          <div class="doc-row"><div class="doc-icon" style="background:#E1F5EE;">💚</div><div style="flex:1;"><div class="doc-name">Thank-you follow-up — all participants</div><div class="doc-meta">Post-campaign personalised message</div></div><span class="badge badge-gray">Pending</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- NEW CAMPAIGN MODAL -->
+<div class="modal-overlay" id="new-campaign-modal" style="display:none;" onclick="if(event.target===this)closeNewCampaignModal()">
+  <div class="modal-box">
+    <div class="modal-title">Start a new campaign</div>
+    <div class="input-row">
+      <label>Client / Brand</label>
+      <input type="text" id="nc-brand" placeholder="e.g. Lumière Skincare" />
+    </div>
+    <div class="input-row">
+      <label>Campaign name</label>
+      <input type="text" id="nc-campaign" placeholder="e.g. Radiance Ritual Launch" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;">
+      <button class="btn-sm" onclick="closeNewCampaignModal()">Cancel</button>
+      <button class="big-btn" onclick="createCampaign()" style="margin-top:0;width:auto;padding:10px 20px;">Create campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal" style="display:none;" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-box">
+    <div class="modal-title">Settings</div>
+
+    <div class="input-row">
+      <label>Grok API Key (xAI)</label>
+      <input type="text" id="ai-key-input" placeholder="xai-..." />
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px;">
+        Free $25 credits when you sign up at <a href="https://console.x.ai" target="_blank" style="color:#BA7517;">console.x.ai</a>. Costs ~$0.01 per AI generation. Without a key, AI features are disabled but everything else works.
+      </div>
+      <div id="ai-status" style="font-size:11px;margin-top:6px;"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:1rem;">
+      <button class="btn-sm" onclick="testAI()">Test connection</button>
+      <button class="big-btn" onclick="saveSettings()" style="margin-top:0;width:auto;padding:10px 20px;flex:1;">Save</button>
+    </div>
+
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:0.5px solid var(--color-border-tertiary);">
+      <div style="font-size:13px;font-weight:500;margin-bottom:6px;">Reset all data</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px;">Permanently deletes all campaigns, influencers, and generated content.</div>
+      <button class="btn-sm btn-reject" onclick="resetAllData()">Reset everything</button>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+      <button class="btn-sm" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOC EDITOR MODAL -->
+<div class="modal-overlay" id="doc-modal" style="display:none;" onclick="if(event.target===this)closeDocModal()">
+  <div class="modal-box" style="max-width:700px;">
+    <div class="modal-title" id="doc-modal-title">Document</div>
+    <textarea id="doc-modal-content" style="height:400px;font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="copyDocContent()">Copy to clipboard</button>
+      <button class="btn-sm" onclick="downloadDoc()">Download as .txt</button>
+      <button class="btn-sm" onclick="regenerateDoc()">✨ Regenerate</button>
+      <div style="flex:1;"></div>
+      <button class="btn-sm" onclick="closeDocModal()">Close</button>
+      <button class="big-btn" onclick="saveDocChanges()" style="margin-top:0;width:auto;padding:10px 20px;">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- OUTREACH MODAL -->
+<div class="modal-overlay" id="outreach-modal" style="display:none;" onclick="if(event.target===this)closeOutreachModal()">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-title" id="outreach-modal-title">Outreach message</div>
+
+    <div style="display:flex;gap:6px;margin-bottom:1rem;">
+      <button class="tab-btn active" id="tab-email" onclick="switchOutreachType('email')">Email</button>
+      <button class="tab-btn" id="tab-dm" onclick="switchOutreachType('dm')">DM</button>
+      <button class="tab-btn" id="tab-followup" onclick="switchOutreachType('followup')">Follow-up</button>
+    </div>
+
+    <div id="email-fields">
+      <div class="input-row">
+        <label>Subject</label>
+        <input type="text" id="outreach-subject" />
+      </div>
+    </div>
+
+    <div class="input-row">
+      <label>Message</label>
+      <textarea id="outreach-body" style="height:240px;"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;">
+      <button class="btn-sm" onclick="generateOutreachAI()">✨ Generate with AI</button>
+      <button class="btn-sm" onclick="copyOutreach()">Copy</button>
+      <button class="btn-sm" onclick="openInEmail()">Open in Email</button>
+      <button class="btn-sm" onclick="openProfileForDM()" id="open-profile-btn" style="display:none;">Open profile (for DM)</button>
+      <div style="flex:1;"></div>
+      <button class="btn-sm" onclick="markAsSent()">Mark as sent</button>
+      <button class="big-btn" onclick="closeOutreachModal()" style="margin-top:0;width:auto;padding:10px 20px;">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="data.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
